@@ -800,6 +800,20 @@ class SimulationWindow(QtWidgets.QMainWindow):
             self.statusbar.showMessage(str(exc))
             return
         self.baseline_trajectory = trajectory
+        for i in range(2, len(bodies)):
+            abstaende = np.linalg.norm(
+                trajectory.positions[:, i] - trajectory.positions[:, 1],
+                axis=1
+            )
+
+            index = np.nanargmin(abstaende)
+            tag = trajectory.frames[index] * dt / 86400
+            kollisionsabstand = bodies[1].radius + bodies[i].radius
+
+            print(f"\n{bodies[i].name} – Schrittweite: {dt:g} s")
+            print(f"Kleinster gespeicherter Erdabstand: {abstaende[index] / 1000:.2f} km")
+            print(f"Zeitpunkt: Tag {tag:.5f}")
+            print(f"Kollisionsgrenze: {kollisionsabstand / 1000:.2f} km")
         self.baseline_positions = trajectory.positions
         self.baseline_collision = tuple(bodies[i].name for i in trajectory.impacts[0].pair) if trajectory.impacts else None
         self.calculate_combined(preview_frame=self.EingriffszeitpunktRegler.value())
@@ -1391,7 +1405,7 @@ class SimulationWindow(QtWidgets.QMainWindow):
             self.stop_playback()
             return
         next_index = trajectory_next_frame(
-            self.trajectory, self.frame, int(6 * self.playback_speed),
+            self.trajectory, self.frame, 6 * 3600 / dt * self.playback_speed,
             self.encounter_windows if self.closeup_enabled else [],
             self.bodies[1].radius, CLOSEUP_MAX_FRAME_STEP, CLOSEUP_DISTANCE_FRACTION, dt,
         )

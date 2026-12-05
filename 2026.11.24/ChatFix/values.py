@@ -34,7 +34,7 @@ r_Asteroid2 = [1.5711168e11, 0.0]
 v_Asteroid2 = [-5000.0, 30195.6]
 
 T = 365.25 * 24 * 60 * 60
-N = int(365.25 * 24)
+N = int(365.25 * 24 )
 dt = T / N  # 3600 s pro Schritt
 
 # Demonstrationswerte, KEINE realistischen Missions- oder Waffenleistungen.
