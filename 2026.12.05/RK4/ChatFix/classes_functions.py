@@ -158,7 +158,7 @@ def simulate_system(bodies, N, dt,
             Namen des ersten kollidierenden Körperpaars oder ``None``.
 
     Notes:
-        Das Euler-Cromer-Verfahren aktualisiert zuerst die Geschwindigkeit
+        Das Runge Kutta 4 Verfahren aktualisiert zuerst die Geschwindigkeit
         und danach die Position. Ein Impuls bei Frame k verändert deshalb
         erstmals die Position in Frame k+1.
         Die Simulation endet beim ersten Kontakt zweier Körper. Alle danach
@@ -383,7 +383,7 @@ def create_bodies(asteroids):
 
 
 def interpolate_positions(positions, frame):
-    """Interpoliert die Positionen zwischen zwei gespeicherten Euler-Schritten.
+    """Interpoliert die Positionen zwischen zwei gespeicherten ERK4-Schritten.
 
     Args:
         positions (np.ndarray): Positionsverlauf (Frames, Körper, 2).

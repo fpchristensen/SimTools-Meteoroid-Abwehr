@@ -852,6 +852,42 @@ class SimulationWindow(QtWidgets.QMainWindow):
         self.bodies = self.create_bodies()  # Namen/Reihenfolge, frische Startwerte
         self.trajectory = trajectory
         self.positions = trajectory.positions
+        
+        #Ausgabe des minimalen Erd-Asteroid-Abstands und Ausgabe im Terminal
+        defenses = self.saved_defenses()
+        if defenses:
+            erster_eingriff = min(a["frame"] for a in defenses)
+            nach_eingriff = trajectory.frames >= erster_eingriff
+
+            for i in range(2, len(self.bodies)):
+                abstaende = np.linalg.norm(
+                    trajectory.positions[nach_eingriff, i]
+                    - trajectory.positions[nach_eingriff, 1],
+                    axis=1
+                )
+
+                if len(abstaende) == 0:
+                    continue
+
+                index = np.nanargmin(abstaende)
+                zeiten = trajectory.frames[nach_eingriff] * dt / 86400
+
+                print(f"\n{self.bodies[i].name} – mit Abwehr")
+
+                for aktion in defenses:
+                    if aktion["target"] == self.bodies[i].name:
+                        print(
+                            f"Abwehr: Winkel {aktion['angle']:g}° | "
+                            f"Eingriff an Tag {aktion['frame'] * dt / 86400:.5f} | "
+                            f"Impuls {aktion['impulse']:.3e} N·s"
+                        )
+
+                print(
+                    f"Kleinster gespeicherter Erdabstand nach Eingriff: "
+                    f"{abstaende[index] / 1000:.2f} km"
+                )
+                print(f"Zeitpunkt des kleinsten Abstands: Tag {zeiten[index]:.5f}")
+        
         self.collision = tuple(self.bodies[i].name for i in trajectory.impacts[0].pair) if trajectory.impacts else None
         self.display_end_frame = float(trajectory.frames[-1])
         self.encounter_windows = trajectory_windows(
